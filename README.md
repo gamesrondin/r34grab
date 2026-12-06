@@ -2,8 +2,17 @@
 
 Массовое скачивание изображений с rule34.xxx по тегам. Windows, Python 3, Tkinter + Playwright.
 
-Автор идеи и заказчик: **@Rondinkaiser**
-Код, интерфейс и обход Cloudflare: **Astra**
+> **18+ / NSFW.** Приложение работает с контентом для взрослых. Сайт и контент не наши, используйте на свой риск.
+
+Создали: **Астра** (помощник) и **@Rondinkaiser**.
+
+## Ссылки и соцсети
+
+| | |
+|---|---|
+| Telegram | [Anime feet 18+ \| Ступни аниме девочек](https://t.me/feetanimegirl) |
+| Telegram | [Feet anime girls](https://t.me/feetanimegirls) |
+| Discord | [Fans of Kaiser \| Tignish SQUAD](https://discord.gg/rnMfeFJQ97) — идеи и проблемы с приложением, пишите в канал |
 
 ## Что умеет
 
