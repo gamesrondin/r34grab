@@ -1,0 +1,4 @@
+playwright>=1.40
+requests>=2.31
+pillow>=10.0
+pyinstaller>=6.0

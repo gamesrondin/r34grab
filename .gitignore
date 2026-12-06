@@ -1,0 +1,26 @@
+# Сборка и мусор
+build/
+dist/
+__pycache__/
+*.pyc
+*.log
+*.err
+r34grab_backup.py
+
+# Настройки и профили (личное, в репозиторий не идёт)
+settings.json
+chromeprofile*/
+profile_fresh/
+
+# Тестовые выгрузки
+test_out/
+test_all/
+test_full/
+test_multi/
+test_pages/
+test_vid/
+
+# Разовые скрипты разведки
+probe_*.py
+cli_test*.py
+_test_*.py
