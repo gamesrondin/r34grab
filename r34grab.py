@@ -9,10 +9,10 @@ r34grab v4 — массовое скачивание изображений с r
     скачивание видео, отдельный профиль Chrome. Всё это хранится в settings.json.
 
 Поле тегов:
-    saber_alter                        один тег
-    saber_alter foot_fetish            пробел = И (как на сайте)
-    saber_alter -animated              минус-тег, как на сайте
-    saber_alter; feet; girls           точка с запятой = несколько отдельных
+    cat                                один тег
+    cat dog                            пробел = И (как на сайте)
+    cat -dog                           минус-тег, как на сайте
+    cat; dog; fox                      точка с запятой = несколько отдельных
                                        поисков, каждый в свою папку
 
 Схема:
@@ -35,6 +35,7 @@ import threading
 import traceback
 import time
 import random
+import webbrowser
 from concurrent.futures import ThreadPoolExecutor
 
 import requests
@@ -60,8 +61,17 @@ else:
 
 APP_VERSION = '4.0'
 APP_CREDITS = (
-    ('Astra', 'код, интерфейс, обход Cloudflare', 'ассистент'),
-    ('@Rondinkaiser', 'идея, постановка задачи, тесты', 'автор проекта'),
+    ('Астра', 'помощник'),
+    ('@Rondinkaiser', 'создатель'),
+)
+APP_LINKS = (
+    ('telegram', 'Telegram', 'Anime feet 18+ | Ступни аниме девочек',
+     'https://t.me/feetanimegirl'),
+    ('telegram', 'Telegram', 'Feet anime girls',
+     'https://t.me/feetanimegirls'),
+    ('discord', 'Discord', 'Fans of Kaiser | Tignish SQUAD — идеи и проблемы '
+                           'с приложением, пишите в канал',
+     'https://discord.gg/rnMfeFJQ97'),
 )
 SETTINGS_PATH = os.path.join(APP_DIR, 'settings.json')
 
@@ -756,17 +766,27 @@ def build_gui():
     style.map('TNotebook.Tab', background=[('selected', '#2f6b45')])
     style.configure('TProgressbar', background='#3f8f5a', troughcolor='#0d0e11',
                     bordercolor=BG, lightcolor='#3f8f5a', darkcolor='#3f8f5a')
+    style.configure('AboutTitle.TLabel', background=BG, foreground='#8ce99a',
+                    font=('Segoe UI', 15, 'bold'))
+    style.configure('AboutHead.TLabel', background=BG, foreground='#8ce99a',
+                    font=('Segoe UI', 10, 'bold'))
+    style.configure('AboutName.TLabel', background=BG, foreground='#8ce99a',
+                    font=('Segoe UI', 10, 'bold'))
+    style.configure('Link.TLabel', background=BG, foreground='#e6e8ee',
+                    font=('Segoe UI', 10, 'bold'))
+    style.configure('Url.TLabel', background=BG, foreground='#7fb2ff',
+                    font=('Consolas', 9, 'underline'))
 
     top = ttk.Frame(root, padding=10)
     top.pack(fill='x')
 
     ttk.Label(top, text='Теги (любые, как в поиске сайта):').grid(row=0, column=0, sticky='w')
-    tags_var = tk.StringVar(value='saber_alter')
+    tags_var = tk.StringVar(value='')
     tags_entry = ttk.Entry(top, textvariable=tags_var, font=('Consolas', 11))
     tags_entry.grid(row=0, column=1, columnspan=5, sticky='we', padx=6, pady=2)
     ttk.Label(top, style='Hint.TLabel',
-              text='пробел = И (saber_alter foot_fetish)   минус = исключить (-animated)   '
-                   'точка с запятой = несколько отдельных поисков'
+              text='один тег:  cat        два тега:  cat dog        '
+                   'исключить:  cat -dog        несколько поисков:  cat; dog'
               ).grid(row=1, column=1, columnspan=5, sticky='w', padx=6)
 
     ttk.Label(top, text='Страниц (0 = ВСЕ):').grid(row=2, column=0, sticky='w', pady=(8, 0))
@@ -1158,37 +1178,92 @@ def build_gui():
     stop_btn.pack(side='left', padx=8)
     ttk.Button(btns, text='Открыть папку', command=open_folder).pack(side='left')
 
+    def draw_icon(parent, kind, size=22):
+        """Маленький значок соцсети, нарисованный кодом — без файлов и лишних байт."""
+        c = tk.Canvas(parent, width=size, height=size, bg=BG, highlightthickness=0,
+                      borderwidth=0)
+        if kind == 'telegram':
+            c.create_oval(1, 1, size - 1, size - 1, fill='#229ED9', outline='')
+            k = size / 100.0
+            c.create_polygon([(19 * k, 52 * k), (82 * k, 21 * k), (60 * k, 80 * k),
+                              (46 * k, 63 * k)], fill='#ffffff', outline='')
+            c.create_polygon([(46 * k, 63 * k), (60 * k, 80 * k), (49 * k, 78 * k)],
+                             fill='#b8dcf0', outline='')
+            c.create_polygon([(40 * k, 70 * k), (46 * k, 63 * k), (41 * k, 57 * k)],
+                             fill='#ffffff', outline='')
+        else:
+            r = int(size * 0.26)
+            c.create_polygon([0, r, r, 0, size - r, 0, size, r, size, size - r,
+                              size - r, size, r, size, 0, size - r],
+                             fill='#5865F2', outline='', smooth=True)
+            k = size / 100.0
+            # «маска» Discord: белый овал с двумя прорезями-глазами
+            c.create_oval(24 * k, 34 * k, 76 * k, 68 * k, fill='#ffffff', outline='')
+            c.create_polygon([(26 * k, 66 * k), (32 * k, 74 * k), (38 * k, 68 * k)],
+                             fill='#ffffff', outline='')
+            c.create_polygon([(74 * k, 66 * k), (68 * k, 74 * k), (62 * k, 68 * k)],
+                             fill='#ffffff', outline='')
+            c.create_oval(35 * k, 44 * k, 46 * k, 57 * k, fill='#5865F2', outline='')
+            c.create_oval(54 * k, 44 * k, 65 * k, 57 * k, fill='#5865F2', outline='')
+        return c
+
     def open_about():
         win = tk.Toplevel(root)
         win.title('О программе')
-        win.geometry('520x380')
+        win.geometry('600x500')
         win.configure(bg=BG)
         win.transient(root)
         win.resizable(False, False)
 
-        head = tk.Text(win, bg=BG, fg=FG, relief='flat', wrap='word',
-                       font=('Segoe UI', 10), padx=18, pady=16,
-                       borderwidth=0, highlightthickness=0)
-        head.pack(fill='both', expand=True)
-        head.tag_configure('title', foreground='#8ce99a', font=('Segoe UI', 14, 'bold'))
-        head.tag_configure('accent', foreground='#8ce99a')
-        head.tag_configure('dim', foreground='#6f7686')
-        head.insert('end', f'r34grab v{APP_VERSION}\n', 'title')
-        head.insert('end', 'Массовое скачивание изображений с rule34.xxx по тегам.\n\n', 'dim')
+        wrap = ttk.Frame(win, padding=(18, 16, 18, 0))
+        wrap.pack(fill='both', expand=True)
 
-        head.insert('end', 'Над проектом работали\n', 'accent')
-        for name, role, kind in APP_CREDITS:
-            head.insert('end', f'  {name}', 'accent')
-            head.insert('end', f' — {kind}\n')
-            head.insert('end', f'      {role}\n', 'dim')
+        ttk.Label(wrap, text=f'r34grab v{APP_VERSION}', style='AboutTitle.TLabel'
+                  ).pack(anchor='w')
+        ttk.Label(wrap, wraplength=540, justify='left', style='Hint.TLabel',
+                  text='Массовое скачивание изображений с rule34.xxx по тегам.'
+                  ).pack(anchor='w', pady=(2, 12))
 
-        head.insert('end', '\nЛицензия: MIT. Код открыт, берите и правьте.\n', 'dim')
-        head.insert('end', 'Сайт не мой, контент не мой. Приложение только качает '
-                           'то, что вы сами выбрали.\n', 'dim')
-        head.configure(state='disabled')
+        ttk.Label(wrap, text='Создали', style='AboutHead.TLabel').pack(anchor='w')
+        for name, role in APP_CREDITS:
+            line = ttk.Frame(wrap)
+            line.pack(anchor='w', pady=1)
+            ttk.Label(line, text=name, style='AboutName.TLabel').pack(side='left')
+            ttk.Label(line, text=f' — {role}', style='Hint.TLabel').pack(side='left')
+
+        ttk.Label(wrap, text='Ссылки и соцсети', style='AboutHead.TLabel'
+                  ).pack(anchor='w', pady=(14, 4))
+
+        links_box = ttk.Frame(wrap)
+        links_box.pack(fill='x')
+
+        def make_link(kind, label, note, url):
+            row = ttk.Frame(links_box)
+            row.pack(fill='x', pady=3)
+            draw_icon(row, kind).pack(side='left', padx=(0, 8))
+            txt = ttk.Frame(row)
+            txt.pack(side='left', fill='x', expand=True)
+            top_line = ttk.Frame(txt)
+            top_line.pack(fill='x', anchor='w')
+            ttk.Label(top_line, text=label, style='Link.TLabel').pack(side='left')
+            ttk.Label(top_line, text=f'  ·  {kind}', style='Hint.TLabel').pack(side='left')
+            link = ttk.Label(txt, text=url, style='Url.TLabel', cursor='hand2')
+            link.pack(anchor='w')
+            ttk.Label(txt, text=note, style='Hint.TLabel', wraplength=470,
+                      justify='left').pack(anchor='w')
+            for w in (link, top_line.winfo_children()[0]):
+                w.bind('<Button-1>', lambda e, u=url: webbrowser.open(u))
+
+        for kind, label, note, url in APP_LINKS:
+            make_link(kind, label, note, url)
+
+        ttk.Label(wrap, style='Hint.TLabel', wraplength=540, justify='left',
+                  text='\nЛицензия MIT. Код открыт. Сайт и контент не наши — '
+                       'приложение только качает то, что вы сами выбрали.'
+                  ).pack(anchor='w', pady=(12, 0))
 
         bar_btns = ttk.Frame(win, padding=(18, 0, 18, 14))
-        bar_btns.pack(fill='x')
+        bar_btns.pack(fill='x', side='bottom')
         ttk.Button(bar_btns, text='Закрыть', style='Accent.TButton',
                    command=win.destroy).pack(side='right')
 
@@ -1196,7 +1271,7 @@ def build_gui():
     ttk.Button(btns, text='settings.json', command=open_settings_file).pack(side='right', padx=8)
 
     credit_var = tk.StringVar(
-        value=f'r34grab v{APP_VERSION}   ·   автор @Rondinkaiser   ·   код Astra')
+        value=f'r34grab v{APP_VERSION}   ·   создали Астра (помощник) и @Rondinkaiser')
     ttk.Label(root, textvariable=credit_var, style='Hint.TLabel', anchor='center'
               ).pack(fill='x', padx=10, pady=(0, 8))
 
